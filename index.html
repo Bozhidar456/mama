@@ -1,0 +1,201 @@
+<!DOCTYPE html>
+<html lang="bg">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+    <title>За моята Мама</title>
+    <style>
+        :root {
+            --bg-color: #fff5f8;
+            --accent-pink: #ff4081;
+            --text-dark: #4a4a4a;
+        }
+
+        body, html {
+            margin: 0;
+            padding: 0;
+            width: 100%;
+            height: 100%;
+            overflow: hidden;
+            background-color: var(--bg-color);
+            font-family: 'Segoe UI', Roboto, sans-serif;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            touch-action: none; /* Спира стандартното скролване на браузъра */
+        }
+
+        /* Контейнер на книгата */
+        .book {
+            width: 90vw;
+            height: 80vh;
+            max-width: 400px;
+            position: relative;
+            perspective: 2000px;
+        }
+
+        .page {
+            width: 100%;
+            height: 100%;
+            position: absolute;
+            top: 0;
+            left: 0;
+            background: white;
+            border-radius: 10px;
+            box-shadow: 0 10px 25px rgba(0,0,0,0.1);
+            display: flex;
+            flex-direction: column;
+            justify-content: center;
+            align-items: center;
+            padding: 30px;
+            box-sizing: border-box;
+            transform-origin: left;
+            transition: transform 0.6s cubic-bezier(0.4, 0, 0.2, 1);
+            backface-visibility: hidden;
+            z-index: var(--z);
+        }
+
+        /* Корица */
+        .page-1 { 
+            background: linear-gradient(45deg, #ff80ab, #f06292); 
+            color: white;
+            text-align: center;
+        }
+        
+        .page-1 h1 { font-size: 2.5rem; margin-bottom: 0.5rem; }
+        .page-1 .flower { font-size: 4rem; margin-bottom: 1rem; }
+
+        /* Стихотворение */
+        .page-2 { background: #ffffff; color: var(--text-dark); }
+        .poem { font-style: italic; line-height: 1.8; font-size: 1.1rem; text-align: center; }
+
+        /* Предпоследна страница */
+        .page-3 { background: #fffafc; color: var(--accent-pink); font-weight: bold; }
+        .page-3 h2 { font-size: 1.8rem; text-align: center; }
+
+        /* Последна страница (Сърцето) */
+        .page-4 { 
+            background: #050505; 
+            color: white; 
+            text-align: center;
+        }
+
+        .flipped {
+            transform: rotateY(-180deg);
+        }
+
+        /* Твоето светещо сърце */
+        .heart-svg {
+            fill: #ff1493;
+            width: 80px;
+            animation: pulse 1s ease infinite;
+            filter: drop-shadow(0 0 15px rgba(255, 20, 147, 0.8)) drop-shadow(0 0 30px rgba(255, 20, 147, 0.5));
+            margin-bottom: 20px;
+        }
+
+        @keyframes pulse {
+            0% { transform: scale(1); }
+            50% { transform: scale(1.3); }
+            100% { transform: scale(1); }
+        }
+
+        .swipe-hint {
+            position: absolute;
+            bottom: -40px;
+            width: 100%;
+            text-align: center;
+            color: #888;
+            font-size: 0.8rem;
+            text-transform: uppercase;
+            letter-spacing: 1px;
+        }
+    </style>
+</head>
+<body>
+
+    <div class="book" id="book">
+        <div class="page page-4" style="--z: 1">
+            <svg class="heart-svg" viewBox="0 0 32 32" xmlns="http://www.w3.org/2000/svg">
+                <path d="M16 28.5L14.1 26.7C7.33 20.58 3 16.5 3 11.5 3 7.42 6.18 4.25 10.25 4.25c2.28 0 4.47 1.06 5.75 2.75 1.28-1.69 3.47-2.75 5.75-2.75C25.82 4.25 29 7.42 29 11.5c0 5-4.33 9.08-11.1 15.2L16 28.5z"/>
+            </svg>
+            <p style="font-size: 1.2rem; padding: 0 10px;">Докато тупка сърцето,<br>аз ще те обичам!</p>
+        </div>
+
+        <div class="page page-3" style="--z: 2">
+            <h2>Не е нужен повод</h2>
+            <p style="font-weight: normal; color: #777;">...за да ти напомня,<br>че си най-добрата!</p>
+        </div>
+
+        <div class="page page-2" style="--z: 3">
+            <div class="poem">
+                Ти си слънце в моя ден,<br>
+                ангел, бдящ над мен.<br>
+                С нежност и със доброта,<br>
+                сгряваш ти на мен света.<br><br>
+                Благодаря ти за любовта,<br>
+                най-прекрасната си на света!
+            </div>
+        </div>
+
+        <div class="page page-1" style="--z: 4">
+            <div class="flower">🌸</div>
+            <h1>За Мама</h1>
+            <p>С много обич...</p>
+        </div>
+
+        <div class="swipe-hint">← Плъзни за прелистване</div>
+    </div>
+
+    <script>
+        let touchstartX = 0;
+        let touchendX = 0;
+        let currentPage = 1;
+        const totalPages = 3; // Колко страници могат да се прелистват (без последната)
+
+        const book = document.getElementById('book');
+        const pages = [
+            document.querySelector('.page-1'),
+            document.querySelector('.page-2'),
+            document.querySelector('.page-3')
+        ];
+
+        function handleGesture() {
+            if (touchendX < touchstartX - 50) {
+                // Swipe Left (Напред)
+                if (currentPage <= totalPages) {
+                    pages[currentPage - 1].classList.add('flipped');
+                    currentPage++;
+                }
+            }
+            
+            if (touchendX > touchstartX + 50) {
+                // Swipe Right (Назад)
+                if (currentPage > 1) {
+                    currentPage--;
+                    pages[currentPage - 1].classList.remove('flipped');
+                }
+            }
+        }
+
+        // Touch събития за мобилни устройства
+        document.addEventListener('touchstart', e => {
+            touchstartX = e.changedTouches[0].screenX;
+        });
+
+        document.addEventListener('touchend', e => {
+            touchendX = e.changedTouches[0].screenX;
+            handleGesture();
+        });
+
+        // Поддръжка и за мишка (за десктоп тест)
+        document.addEventListener('mousedown', e => {
+            touchstartX = e.screenX;
+        });
+
+        document.addEventListener('mouseup', e => {
+            touchendX = e.screenX;
+            handleGesture();
+        });
+    </script>
+</body>
+</html>
